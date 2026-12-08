@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span>
+    <div><h1>Token Launch Radar</h1>
+    <p>Protocols that record no token yet, priced from the market's own live comps — and exactly how to farm each one.</p></div>
+  </div>
+  <div class="asof" id="asof"></div>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Coverage"></section>
+
+<section class="model" aria-label="Value model">
+  <div class="formula">
+    <strong>Implied value</strong> = TVL × <em>category multiple</em> × growth × age × chain breadth
+    <span>Category multiple = median market-cap/TVL of live-token protocols in that category,
+    shrunk toward the global median by comp count, clamped 0.04–0.90. Growth is tanh-bounded 7-day TVL change;
+    age rewards surviving without a token (capped); breadth counts chains. Low–high band = the comps' 25th–75th percentile.
+    This prices a launch <em>if</em> the record stayed as it is — it never predicts whether or when a token comes.
+    “Records no token” is DefiLlama's record, not proof none exists.</span>
+  </div>
+  <div class="sandbox">
+    <label>Multiple scale <input type="range" id="scale" min="40" max="200" value="100"> <b id="scaleV">1.00×</b></label>
+    <label>Growth weight <input type="range" id="gweight" min="0" max="200" value="100"> <b id="gweightV">1.00×</b></label>
+    <button id="resetModel" type="button">Reset model</button>
+    <span class="hint">Sandbox re-prices and re-ranks live; board.json keeps the base model.</span>
+  </div>
+</section>
+
+<nav class="controls" aria-label="Filters">
+  <input type="search" id="q" placeholder="Search name, slug, chain…" aria-label="Search">
+  <select id="segment" aria-label="Segment">
+    <option value="all">Watchlist + early</option>
+    <option value="watchlist">Watchlist only (≥ floor)</option>
+    <option value="early">Early only (below floor)</option>
+  </select>
+  <select id="category" aria-label="Category"></select>
+  <select id="chain" aria-label="Chain"></select>
+  <select id="sort" aria-label="Sort">
+    <option value="rank">Sort: implied value</option>
+    <option value="priority">Sort: farm priority</option>
+    <option value="tvl">Sort: TVL</option>
+    <option value="growth">Sort: 7d growth</option>
+    <option value="age">Sort: age without token</option>
+    <option value="efficiency">Sort: implied per core $</option>
+  </select>
+  <label class="check"><input type="checkbox" id="rising"> Rising only (7d &gt; 0)</label>
+  <button id="csv" type="button">Export CSV</button>
+  <span id="count" class="count" role="status"></span>
+</nav>
+
+<main>
+  <div class="tablewrap">
+    <table id="board">
+      <thead><tr>
+        <th>#</th><th>Protocol</th><th>Segment</th><th class="num">TVL</th><th class="num">7d</th>
+        <th class="num">Age</th><th class="num">Implied value (low–high)</th><th>Priority</th><th class="num">Core farm $</th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>No protocol matches these filters. Loosen the search or segment.</p>
+  </div>
+
+  <section class="panels">
+    <article class="panel">
+      <h2>How to read this board</h2>
+      <ul>
+        <li><b>Rank</b> is implied launch value. <b>Priority</b> (0–100) blends value, momentum, confidence,
+        capital efficiency and an early-discovery bonus — where a small farmer's next dollar works hardest.</li>
+        <li><b>Watchlist</b> rows clear the $50M floor with no token recorded; <b>early</b> rows are every eligible
+        pre-token protocol below the floor. Above-floor protocols the house list excluded are set aside, not ranked:
+        the snapshot hides why (wrapped/staked/parent), so guessing would pollute the board.</li>
+        <li>Farm plans use one genuine wallet. Sybil fleets and wash volume are routinely filtered from airdrops.</li>
+      </ul>
+      <h3>Category multiples from live comps</h3>
+      <div id="comps" class="comps"></div>
+    </article>
+    <article class="panel">
+      <h2>Already trading — the pricing evidence</h2>
+      <p class="sub">Live-token protocols are never ranked here. Their market-cap/TVL is what prices the board above.</p>
+      <div id="live"></div>
+    </article>
+  </section>
+</main>
+
+<div class="tray" id="tray" hidden></div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button class="close" id="closeDetail" type="button" aria-label="Close detail">×</button>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<footer id="foot"></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
